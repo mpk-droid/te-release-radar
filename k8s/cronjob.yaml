@@ -1,0 +1,30 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: te-release-radar
+  labels:
+    app: te-release-radar
+spec:
+  schedule: "0 13 * * 3"  # Wednesday 9am EST (13:00 UTC)
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 1
+      template:
+        spec:
+          restartPolicy: Never
+          containers:
+            - name: te-release-radar
+              image: quay.io/rhai-te/te-release-radar:latest
+              envFrom:
+                - secretRef:
+                    name: te-release-radar-secrets
+              resources:
+                requests:
+                  memory: 64Mi
+                  cpu: 50m
+                limits:
+                  memory: 128Mi
+                  cpu: 200m
