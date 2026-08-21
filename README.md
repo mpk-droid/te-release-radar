@@ -70,9 +70,8 @@ make web
 ```
 
 - **Team filter:** `/?team=<id>` (bookmarkable) or dropdown on the page — visiting `/` redirects to the first team
+- **Calendar view:** monthly grid with milestones and clickable STRAT links in each day cell
 - **Today anchor:** always uses current date in **US Eastern (EST/EDT)** at load time
-- **Timeline span:** web shows **7** upcoming milestone dates; Slack shows **3**
-- **Same-day merge:** if the first milestone is today, it appears under the **Today** column (not a separate date); then the next N dates follow
 - **JSON API:** `/api/report?team=<id>` and `/api/teams`
 - **Milestones:** reads `.run/milestones.built.json` (or `MILESTONES_FILE`) — run the MCP build step first
 

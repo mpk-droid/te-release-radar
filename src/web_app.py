@@ -10,8 +10,8 @@ from . import config
 from .report_builder import build_reports, load_release_entries
 from .teams import TeamConfig, load_teams
 from .time_utils import EST, now_est_label, today_est
-from .timeline_data import WEB_MAX_DATE_POSITIONS, build_timeline_view
-from .timeline_web import render_page
+from .timeline_data import build_calendar_view
+from .timeline_web import render_page, _month_key
 
 app = FastAPI(title="Release Radar", version="0.1.0")
 
@@ -67,21 +67,27 @@ def _build_team_report(team_param: str | None):
     team = _resolve_team(team_param)
     release_entries = load_release_entries(today)
     reports = build_reports(release_entries, team.jira_team)
-    view = build_timeline_view(reports, today, timezone_label=tz_label, max_date_positions=WEB_MAX_DATE_POSITIONS)
+    view = build_calendar_view(reports, today, timezone_label=tz_label)
     return team, reports, view, today, tz_label
 
 
 @app.get("/", response_class=HTMLResponse)
-def index(team: str | None = Query(default=None)) -> HTMLResponse:
+def index(
+    team: str | None = Query(default=None),
+    month: str | None = Query(default=None),
+) -> HTMLResponse:
     if team is None:
         default = _resolve_team(None)
-        return RedirectResponse(url=f"/?team={default.id}", status_code=302)
+        today = today_est()
+        month_param = f"&month={month}" if month else f"&month={_month_key(today.year, today.month)}"
+        return RedirectResponse(url=f"/?team={default.id}{month_param}", status_code=302)
 
     teams = _team_choices()
     try:
         selected = _resolve_team(team)
         if team != selected.id:
-            return RedirectResponse(url=f"/?team={selected.id}", status_code=302)
+            month_q = f"&month={month}" if month else ""
+            return RedirectResponse(url=f"/?team={selected.id}{month_q}", status_code=302)
 
         release_entries = load_release_entries(today_est())
         reports = build_reports(release_entries, selected.jira_team)
@@ -94,6 +100,7 @@ def index(team: str | None = Query(default=None)) -> HTMLResponse:
             today=today_est(),
             timezone_label=datetime.now(EST).strftime("%Z"),
             generated_at=now_est_label(),
+            selected_month=month,
         )
         return HTMLResponse(html)
     except HTTPException:
@@ -109,6 +116,7 @@ def index(team: str | None = Query(default=None)) -> HTMLResponse:
             today=today_est(),
             timezone_label=datetime.now(EST).strftime("%Z"),
             generated_at=now_est_label(),
+            selected_month=month,
             error=str(exc),
         )
         return HTMLResponse(html, status_code=500)
@@ -147,11 +155,10 @@ def api_report(team: str | None = Query(default=None)):
         "today": today.isoformat(),
         "timezone": tz_label,
         "generated_at": now_est_label(),
-        "date_groups": [
-            {
-                "date": group.date.isoformat(),
-                "days_from_previous": group.days_from_previous,
-                "milestones": [
+        "calendar": {
+            "months": [{"year": y, "month": m} for y, m in view.months],
+            "milestones_by_date": {
+                ms_date.isoformat(): [
                     {
                         "label": milestone.label,
                         "milestone_type": milestone.milestone_type,
@@ -166,14 +173,15 @@ def api_report(team: str | None = Query(default=None)):
                             for ticket in milestone.tickets
                         ],
                     }
-                    for milestone in group.milestones
-                ],
-            }
-            for group in view.date_groups
-        ],
+                    for milestone in milestones
+                ]
+                for ms_date, milestones in sorted(view.milestones_by_date.items())
+            },
+        },
         "milestone_details": [
             {
                 "label": detail.label,
+                "milestone_date": detail.milestone_date.isoformat(),
                 "days_remaining": detail.days_remaining,
                 "features": [
                     {
@@ -204,10 +212,11 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Release Radar web UI")
     parser.add_argument("--host", default=config.WEB_HOST)
     parser.add_argument("--port", type=int, default=config.WEB_PORT)
+    parser.add_argument("--reload", action="store_true", help="Auto-reload on code changes")
     args = parser.parse_args()
 
     import uvicorn
-    uvicorn.run("src.web_app:app", host=args.host, port=args.port, reload=False)
+    uvicorn.run("src.web_app:app", host=args.host, port=args.port, reload=args.reload)
 
 
 if __name__ == "__main__":

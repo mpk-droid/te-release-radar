@@ -10,7 +10,7 @@ dry-run:
 	python -m src.main --dry-run
 
 web:
-	python -m src.web_app
+	python -m src.web_app --reload
 
 build:
 	podman build -t te-release-radar .

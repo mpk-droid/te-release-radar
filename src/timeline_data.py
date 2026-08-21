@@ -50,6 +50,7 @@ class TimelineDateGroup:
 @dataclass
 class MilestoneDetail:
     label: str
+    milestone_date: date
     days_remaining: int
     features: list[Feature]
 
@@ -62,6 +63,33 @@ class TimelineView:
     today_milestones: list[TimelineMilestone] = field(default_factory=list)
     date_groups: list[TimelineDateGroup] = field(default_factory=list)
     milestone_details: list[MilestoneDetail] = field(default_factory=list)
+
+
+@dataclass
+class CalendarView:
+    today: date
+    timezone_label: str
+    milestones_by_date: dict[date, list[TimelineMilestone]] = field(default_factory=dict)
+    months: list[tuple[int, int]] = field(default_factory=list)
+    milestone_details: list[MilestoneDetail] = field(default_factory=list)
+
+
+def _group_milestones(
+    reports: list[ReleaseReport],
+) -> OrderedDict[date, list[TimelineMilestone]]:
+    all_ms: list[tuple[date, str, str, list[TimelineTicket]]] = []
+    for report in reports:
+        for ms in report.milestones:
+            label = build_milestone_label(ms.name, ms.milestone_type)
+            tickets = _tickets_for_milestone(report, ms.milestone_type)
+            all_ms.append((ms.date, label, ms.milestone_type, tickets))
+
+    grouped: OrderedDict[date, list[TimelineMilestone]] = OrderedDict()
+    for ms_date, label, milestone_type, tickets in sorted(all_ms, key=lambda item: item[0]):
+        grouped.setdefault(ms_date, []).append(
+            TimelineMilestone(label=label, milestone_type=milestone_type, tickets=tickets)
+        )
+    return grouped
 
 
 def _feature_index(reports: list[ReleaseReport]) -> dict[str, Feature]:
@@ -94,14 +122,6 @@ def _tickets_for_milestone(
     return tickets
 
 
-def _entries_to_milestones(
-    entries: list[tuple[str, str, list[TimelineTicket]]],
-) -> list[TimelineMilestone]:
-    return [
-        TimelineMilestone(label=label, milestone_type=mtype, tickets=tickets)
-        for label, mtype, tickets in entries
-    ]
-
 
 def _build_milestone_details(
     today: date,
@@ -124,6 +144,7 @@ def _build_milestone_details(
         details.append(
             MilestoneDetail(
                 label=milestone.label,
+                milestone_date=ms_date,
                 days_remaining=total_days,
                 features=features,
             )
@@ -138,27 +159,16 @@ def build_timeline_view(
     max_date_positions: int = SLACK_MAX_DATE_POSITIONS,
 ) -> TimelineView:
     features_by_key = _feature_index(reports)
+    grouped = _group_milestones(reports)
 
-    all_ms: list[tuple[date, str, str, list[TimelineTicket]]] = []
-    for report in reports:
-        for ms in report.milestones:
-            label = build_milestone_label(ms.name, ms.milestone_type)
-            tickets = _tickets_for_milestone(report, ms.milestone_type)
-            all_ms.append((ms.date, label, ms.milestone_type, tickets))
-
-    if not all_ms:
+    if not grouped:
         return TimelineView(today=today, timezone_label=timezone_label)
-
-    all_ms.sort(key=lambda item: item[0])
-    grouped: OrderedDict[date, list[tuple[str, str, list[TimelineTicket]]]] = OrderedDict()
-    for ms_date, label, milestone_type, tickets in all_ms:
-        grouped.setdefault(ms_date, []).append((label, milestone_type, tickets))
 
     all_dates = list(grouped.keys())
     merge_today = bool(all_dates and all_dates[0] == today)
 
     if merge_today:
-        today_milestones = _entries_to_milestones(grouped[today])
+        today_milestones = grouped[today]
         future_dates = [ms_date for ms_date in all_dates if ms_date > today][:max_date_positions]
     else:
         today_milestones = []
@@ -171,7 +181,7 @@ def build_timeline_view(
             TimelineDateGroup(
                 date=ms_date,
                 days_from_previous=(ms_date - previous).days,
-                milestones=_entries_to_milestones(grouped[ms_date]),
+                milestones=grouped[ms_date],
             )
         )
         previous = ms_date
@@ -197,5 +207,50 @@ def build_timeline_view(
         merge_today=merge_today,
         today_milestones=today_milestones,
         date_groups=date_groups,
+        milestone_details=milestone_details,
+    )
+
+
+def _month_range(start: date, end: date) -> list[tuple[int, int]]:
+    months: list[tuple[int, int]] = []
+    year, month = start.year, start.month
+    while (year, month) <= (end.year, end.month):
+        months.append((year, month))
+        month += 1
+        if month > 12:
+            month = 1
+            year += 1
+    return months
+
+
+def build_calendar_view(
+    reports: list[ReleaseReport],
+    today: date,
+    timezone_label: str = "EST",
+) -> CalendarView:
+    features_by_key = _feature_index(reports)
+    grouped = _group_milestones(reports)
+
+    upcoming = {ms_date: milestones for ms_date, milestones in grouped.items() if ms_date >= today}
+    if not upcoming:
+        return CalendarView(today=today, timezone_label=timezone_label)
+
+    last_date = max(upcoming)
+    months = _month_range(today.replace(day=1), last_date.replace(day=1))
+
+    milestone_details: list[MilestoneDetail] = []
+    seen_labels: set[str] = set()
+    for ms_date in sorted(upcoming):
+        milestone_details.extend(
+            _build_milestone_details(
+                today, upcoming[ms_date], ms_date, features_by_key, seen_labels,
+            )
+        )
+
+    return CalendarView(
+        today=today,
+        timezone_label=timezone_label,
+        milestones_by_date=upcoming,
+        months=months,
         milestone_details=milestone_details,
     )
