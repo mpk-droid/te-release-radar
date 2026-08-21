@@ -7,6 +7,8 @@ dependencies = [
     "httpx>=0.27",
     "matplotlib>=3.9",
     "slack-sdk>=3.33",
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.32",
 ]
 
 [project.optional-dependencies]
@@ -17,3 +19,4 @@ dev = [
 
 [project.scripts]
 te-release-radar = "src.main:main"
+te-release-radar-web = "src.web_app:main"

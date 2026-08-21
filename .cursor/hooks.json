@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "hooks": {
+    "beforeShellExecution": [
+      {
+        "command": ".cursor/hooks/block-unvalidated-post.sh",
+        "matcher": "python -m src\\.main",
+        "failClosed": true
+      },
+      {
+        "command": ".cursor/hooks/block-handbuilt-milestones.sh",
+        "matcher": "python -m src\\.main",
+        "failClosed": true
+      }
+    ]
+  }
+}

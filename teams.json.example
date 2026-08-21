@@ -1,0 +1,12 @@
+{
+  "teams": [
+    {
+      "id": "tooling-experience",
+      "display_name": "Tooling Experience",
+      "jira_team": "RHAI Tooling Experience",
+      "slack_channel": "forum-aaiet-tooling-experience",
+      "webhook_env": "SLACK_WEBHOOK_TOOLING_EXPERIENCE",
+      "enabled": true
+    }
+  ]
+}

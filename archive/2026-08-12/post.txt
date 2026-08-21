@@ -1,0 +1,13 @@
+:bar_chart: *Weekly Release Status for Tooling Experience - Aug 12, 2026 (Wed)*
+```
+ Aug 12 (Wed)  ----  9d  ----  Aug 21 (Fri)  ----  5d  ----  Aug 26 (Wed)  ----  22d  ---  Sep 17 (Thu)
+       ●━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┿━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┿━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┥
+     Today                  3.6 EA1 Code Freeze             3.5 GA Release                3.6 EA1 Release
+                              - RHAISTRAT-1948                - RHAISTRAT-1815              - RHAISTRAT-1948
+                              - RHAISTRAT-1792              3.6 EA2 Planning Freeze         - RHAISTRAT-1792
+                                                              - RHAISTRAT-1947
+```
+*3.6 EA1 Code Freeze* (9 days) :large_green_circle: <https://redhat.atlassian.net/browse/RHAISTRAT-1948|RHAISTRAT-1948> (Tarun) - _In Progress_ :large_green_circle: <https://redhat.atlassian.net/browse/RHAISTRAT-1792|RHAISTRAT-1792> (Sana) - _In Progress_
+*3.5 GA Release* (14 days) :large_green_circle: <https://redhat.atlassian.net/browse/RHAISTRAT-1815|RHAISTRAT-1815> (Shri) - _Release Pending_
+*3.6 EA2 Planning Freeze* (14 days) :large_green_circle: <https://redhat.atlassian.net/browse/RHAISTRAT-1947|RHAISTRAT-1947> (Shri) - _In Progress_
+*3.6 EA1 Release* (36 days) :large_green_circle: <https://redhat.atlassian.net/browse/RHAISTRAT-1948|RHAISTRAT-1948> (Tarun) - _In Progress_ :large_green_circle: <https://redhat.atlassian.net/browse/RHAISTRAT-1792|RHAISTRAT-1792> (Sana) - _In Progress_

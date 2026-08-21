@@ -5,8 +5,10 @@ from datetime import date
 import httpx
 
 from . import config
-from .models import Feature, ReleaseReport
-from .timeline import generate_timeline, _build_milestone_label
+from .models import ReleaseReport
+from .teams import TeamConfig
+from .timeline import generate_timeline
+from .timeline_data import SLACK_MAX_DATE_POSITIONS, build_timeline_view
 
 _COLOR_EMOJI = {
     "Green": ":large_green_circle:",
@@ -44,36 +46,38 @@ def _feature_line(f: Feature) -> str:
     return line
 
 
-def build_message(reports: list[ReleaseReport], today: date | None = None) -> str:
+def build_message(
+    reports: list[ReleaseReport],
+    display_name: str,
+    today: date | None = None,
+) -> str:
     today = today or date.today()
-    title = f":bar_chart: *Weekly Release Status — {today.strftime('%b %d, %Y')} ({today.strftime('%a')})*"
+    title = (
+        f":bar_chart: *Weekly Release Status for {display_name} - "
+        f"{today.strftime('%b %d, %Y')} ({today.strftime('%a')})*"
+    )
 
-    timeline = generate_timeline(reports, today)
-
-    all_ms: list[tuple[date, str, list[Feature]]] = []
-    for report in reports:
-        for ms in report.milestones:
-            label = _build_milestone_label(ms.name, ms.milestone_type)
-            all_ms.append((ms.date, label, report.features))
-    all_ms.sort(key=lambda m: m[0])
-    top_milestones = all_ms[:3]
+    timeline = generate_timeline(reports, today, max_date_positions=SLACK_MAX_DATE_POSITIONS)
+    view = build_timeline_view(reports, today, max_date_positions=SLACK_MAX_DATE_POSITIONS)
 
     sections: list[str] = [title, timeline]
-    seen_labels: set[str] = set()
-    for _, label, features in top_milestones:
-        if not features:
+    seen_lines: set[str] = set()
+    for detail in view.milestone_details:
+        if not detail.features:
             continue
         ticket_parts = []
-        for f in features:
+        for f in detail.features:
             first_name = f.contributors[0].split()[0] if f.contributors else ""
             part = f"{_color_emoji(f.color_status)} <{f.url}|{f.key}>"
             if first_name:
                 part += f" ({first_name})"
+            if f.status:
+                part += f" - _{f.status}_"
             ticket_parts.append(part)
         tickets_str = " ".join(ticket_parts)
-        line = f"*{label}:* {tickets_str}"
-        if line not in seen_labels:
-            seen_labels.add(line)
+        line = f"*{detail.label}* ({detail.days_remaining} days) {tickets_str}"
+        if line not in seen_lines:
+            seen_lines.add(line)
             sections.append(line)
 
     return "\n".join(sections).strip()
@@ -81,31 +85,34 @@ def build_message(reports: list[ReleaseReport], today: date | None = None) -> st
 
 def post_report(
     reports: list[ReleaseReport],
+    team: TeamConfig,
     today: date | None = None,
     dry_run: bool = False,
+    channel_override: str | None = None,
 ) -> None:
     today = today or date.today()
-    message = build_message(reports, today)
+    message = build_message(reports, team.display_name, today)
+    channel = channel_override or team.slack_channel
 
     if dry_run:
         print(f"\n{'='*60}")
-        print(f"DRY RUN — would post to #{config.SLACK_CHANNEL}")
+        print(f"DRY RUN — {team.display_name} → #{channel}")
         print(f"{'='*60}")
         print()
         print(message)
         return
 
-    if config.SLACK_WEBHOOK_URL:
-        resp = httpx.post(config.SLACK_WEBHOOK_URL, json={"text": message})
+    if team.webhook_url:
+        resp = httpx.post(team.webhook_url, json={"text": message})
         resp.raise_for_status()
-        print(f"Posted via webhook to #{config.SLACK_CHANNEL}")
+        print(f"Posted {team.display_name} via webhook to #{channel}")
     elif config.SLACK_BOT_TOKEN:
         from slack_sdk import WebClient
         client = WebClient(token=config.SLACK_BOT_TOKEN)
         client.chat_postMessage(
-            channel=config.SLACK_CHANNEL,
+            channel=channel,
             text=message,
         )
-        print(f"Posted via bot token to #{config.SLACK_CHANNEL}")
+        print(f"Posted {team.display_name} via bot token to #{channel}")
     else:
-        print("No SLACK_WEBHOOK_URL or SLACK_BOT_TOKEN set. Cannot post.")
+        print(f"No webhook or bot token for team {team.id!r}. Cannot post.")

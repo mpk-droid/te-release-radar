@@ -3,101 +3,71 @@ from __future__ import annotations
 import argparse
 import sys
 from datetime import date
+from pathlib import Path
 
 from . import config
-from . import jira_client
 from . import slack_bot
-from .models import Milestone, Release, ReleaseReport
+from .report_builder import build_reports, load_release_entries
+from .teams import load_teams
 
 
-def _resolve_releases_from_pp():
-    from . import product_pages
-    pp = product_pages._client()
-    return product_pages.resolve_current_and_next(pp)
-
-
-def _get_pp_milestones(release_id: int):
-    from . import product_pages
-    pp = product_pages._client()
-    tasks = product_pages.get_schedule_tasks(pp, release_id)
-    return product_pages.find_upcoming_milestones(tasks)
-
-
-def _resolve_releases_fallback(today: date | None = None):
-    today = today or date.today()
-    current = Release(id=3358, name="Red Hat AI 3.5", shortname="rhai-3.5",
-                      fix_version_name="3.5 GA RHOAI RELEASE")
-    next_rel = Release(id=3365, name="Red Hat AI 3.6", shortname="rhai-3.6",
-                       fix_version_name="3.6 EA1 RHOAI RELEASE")
-    m35 = [
-        Milestone(name="3.5 GA RHOAI RELEASE", date=date(2026, 8, 19),
-                  days_remaining=(date(2026, 8, 19) - today).days, milestone_type="GA Release"),
-    ]
-    m36 = [
-        Milestone(name="3.6 EA1 RHOAI Code Freeze", date=date(2026, 8, 21),
-                  days_remaining=(date(2026, 8, 21) - today).days, milestone_type="Code Freeze"),
-        Milestone(name="3.6 EA2 RHOAI Code Freeze", date=date(2026, 9, 18),
-                  days_remaining=(date(2026, 9, 18) - today).days, milestone_type="Code Freeze"),
-    ]
-    return current, next_rel, m35, m36
-
-
-def run(dry_run: bool = False) -> None:
+def run(
+    dry_run: bool = False,
+    milestones_file: str | None = None,
+    team_id: str | None = None,
+    teams_config: str | None = None,
+    channel_override: str | None = None,
+) -> None:
     today = date.today()
 
-    if config.PP_API_TOKEN:
-        print("Resolving releases from Product Pages...")
-        current, current_fv, next_rel, next_fv = _resolve_releases_from_pp()
-        if not current:
-            print("Could not determine current RHOAI release. Exiting.")
-            sys.exit(1)
-        ms_current = _get_pp_milestones(current.id)
-        ms_next = _get_pp_milestones(next_rel.id) if next_rel else []
+    if milestones_file:
+        import os
+        print(f"Loading milestones from {milestones_file}...")
+        release_entries = load_release_entries(today, milestones_file=milestones_file)
+        if ".run" not in Path(milestones_file).parts:
+            os.remove(milestones_file)
+            print(f"Deleted {milestones_file} to prevent stale reuse.")
     else:
-        print("No PP_API_TOKEN — using known release schedule.")
-        current, next_rel, ms_current, ms_next = _resolve_releases_fallback(today)
-        current_fv = current.fix_version_name
-        next_fv = next_rel.fix_version_name if next_rel else None
+        try:
+            release_entries = load_release_entries(today)
+        except RuntimeError as exc:
+            print(f"ERROR: {exc}")
+            sys.exit(1)
 
-    print(f"Current release: {current.name} (fix version: {current.fix_version_name})")
-    if next_rel:
-        print(f"Next release: {next_rel.name} (fix version: {next_rel.fix_version_name})")
+    teams = load_teams(teams_config)
+    if team_id:
+        teams = [t for t in teams if t.id == team_id]
+    if not teams:
+        print(f"No enabled team matching {team_id!r}.")
+        sys.exit(1)
 
-    jira = jira_client._client()
-    reports: list[ReleaseReport] = []
-
-    for release, fv, milestones in [
-        (current, current_fv, ms_current),
-        (next_rel, next_fv, ms_next),
-    ]:
-        if not release or not fv:
-            continue
-        print(f"\nFetching features for {fv}...")
-        features = jira_client.get_features(jira, fv)
-        done, total, pct = jira_client.compute_completion(features)
-        print(f"  Found {total} features ({done} done, {pct:.0f}%)")
-        for m in milestones:
-            print(f"  Milestone: {m.milestone_type} — {m.date} ({m.days_remaining}d)")
-
-        reports.append(
-            ReleaseReport(
-                release=release,
-                features=features,
-                completion_done=done,
-                completion_total=total,
-                completion_pct=pct,
-                next_milestone=milestones[0] if milestones else None,
-                milestones=milestones,
-            )
+    for team in teams:
+        print(f"\n{'=' * 60}")
+        print(f"Team: {team.display_name} (#{team.slack_channel})")
+        print(f"{'=' * 60}")
+        reports = build_reports(release_entries, team.jira_team)
+        for report in reports:
+            fv = report.release.fix_version_name
+            print(f"\n  {fv}: {report.completion_total} features")
+            for m in report.milestones:
+                print(f"  Milestone: {m.milestone_type} — {m.date} ({m.days_remaining}d)")
+        override = channel_override if len(teams) == 1 else None
+        slack_bot.post_report(
+            reports,
+            team=team,
+            today=today,
+            dry_run=dry_run,
+            channel_override=override,
         )
-
-    slack_bot.post_report(reports, today=today, dry_run=dry_run)
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="TE Release Radar — weekly status bot")
     parser.add_argument("--dry-run", action="store_true", help="Print message without posting to Slack")
-    parser.add_argument("--channel", help="Override Slack channel")
+    parser.add_argument("--channel", help="Override Slack channel (single team only)")
+    parser.add_argument("--team", help="Run for one team id from teams.json")
+    parser.add_argument("--teams-config", help="Path to teams JSON (default: teams.json)")
+    parser.add_argument("--milestones-file", help="JSON file with milestone data (from MCP or other source)")
     args = parser.parse_args()
 
     try:
@@ -110,15 +80,22 @@ def main() -> None:
         cfg.SLACK_BOT_TOKEN = cfg._env("SLACK_BOT_TOKEN")
         cfg.SLACK_WEBHOOK_URL = cfg._env("SLACK_WEBHOOK_URL")
         cfg.SLACK_CHANNEL = cfg._env("SLACK_CHANNEL", "team-tooling-experience")
+        cfg.TEAMS_CONFIG = cfg._env("TEAMS_CONFIG", "teams.json")
+        cfg.TEAM_DISPLAY_NAME = cfg._env("TEAM_DISPLAY_NAME")
+        cfg.JIRA_TEAM = cfg._env("JIRA_TEAM", "RHAI Tooling Experience")
+        cfg.MILESTONES_FILE = cfg._env("MILESTONES_FILE", ".run/milestones.built.json")
         cfg.DRY_RUN = cfg._env("DRY_RUN", "false").lower() in ("true", "1", "yes")
     except ImportError:
         pass
 
     dry_run = args.dry_run or config.DRY_RUN
-    if args.channel:
-        config.SLACK_CHANNEL = args.channel
-
-    run(dry_run=dry_run)
+    run(
+        dry_run=dry_run,
+        milestones_file=args.milestones_file,
+        team_id=args.team,
+        teams_config=args.teams_config,
+        channel_override=args.channel,
+    )
 
 
 if __name__ == "__main__":

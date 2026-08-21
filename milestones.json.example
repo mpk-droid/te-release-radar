@@ -1,0 +1,11 @@
+[
+  {
+    "release_id": 3358,
+    "release_name": "Red Hat AI 3.5",
+    "shortname": "rhai-3.5",
+    "fix_version_name": "3.5 GA RHOAI RELEASE",
+    "milestones": [
+      {"name": "3.5 GA RHOAI RELEASE", "date": "2026-08-26", "milestone_type": "Release"}
+    ]
+  }
+]

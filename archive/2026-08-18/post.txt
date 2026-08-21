@@ -1,0 +1,41 @@
+Loading milestones from .run/milestones.built.json...
+
+Fetching features for 3.6 EA1 RHOAI RELEASE...
+  Found 2 features (0 done, 0%)
+  Milestone: Code Freeze — 2026-08-21 (3d)
+  Milestone: Release — 2026-09-16 (29d)
+
+Fetching features for 3.5 GA RHOAI RELEASE...
+  Found 1 features (0 done, 0%)
+  Milestone: Release — 2026-08-26 (8d)
+
+Fetching features for 3.6 EA2 RHOAI RELEASE...
+  Found 1 features (0 done, 0%)
+  Milestone: Planning Freeze — 2026-08-26 (8d)
+  Milestone: Code Freeze — 2026-09-18 (31d)
+  Milestone: Release — 2026-10-14 (57d)
+
+Fetching features for 3.6 GA RHOAI RELEASE...
+  Found 0 features (0 done, 0%)
+  Milestone: Planning Freeze — 2026-09-23 (36d)
+  Milestone: Feature Freeze — 2026-10-16 (59d)
+  Milestone: Code Freeze — 2026-10-23 (66d)
+  Milestone: Release — 2026-11-18 (92d)
+
+============================================================
+DRY RUN — would post to #team-tooling-experience
+============================================================
+
+:bar_chart: *Weekly Release Status for Tooling Experience - Aug 18, 2026 (Tue)*
+```
+ Aug 18 (Tue)  ----  3d  ----  Aug 21 (Fri)  ----  5d  ----  Aug 26 (Wed)  ----  21d  ---  Sep 16 (Wed)
+       ●━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┿━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┿━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┥
+     Today                  3.6 EA1 Code Freeze             3.5 GA Release                3.6 EA1 Release
+                              - RHAISTRAT-1948                - RHAISTRAT-1815              - RHAISTRAT-1948
+                              - RHAISTRAT-1792              3.6 EA2 Planning Freeze         - RHAISTRAT-1792
+                                                              - RHAISTRAT-1947
+```
+*3.6 EA1 Code Freeze* (3 days) :large_green_circle: <https://redhat.atlassian.net/browse/RHAISTRAT-1948|RHAISTRAT-1948> (Tarun) - _In Progress_ :large_green_circle: <https://redhat.atlassian.net/browse/RHAISTRAT-1792|RHAISTRAT-1792> (Sana) - _In Progress_
+*3.5 GA Release* (8 days) :large_green_circle: <https://redhat.atlassian.net/browse/RHAISTRAT-1815|RHAISTRAT-1815> (Shri) - _Release Pending_
+*3.6 EA2 Planning Freeze* (8 days) :large_green_circle: <https://redhat.atlassian.net/browse/RHAISTRAT-1947|RHAISTRAT-1947> (Shri) - _In Progress_
+*3.6 EA1 Release* (29 days) :large_green_circle: <https://redhat.atlassian.net/browse/RHAISTRAT-1948|RHAISTRAT-1948> (Tarun) - _In Progress_ :large_green_circle: <https://redhat.atlassian.net/browse/RHAISTRAT-1792|RHAISTRAT-1792> (Sana) - _In Progress_

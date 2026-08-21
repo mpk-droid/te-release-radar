@@ -7,3 +7,6 @@ build/
 .venv/
 venv/
 *.log
+milestones.json
+.run/
+teams.json

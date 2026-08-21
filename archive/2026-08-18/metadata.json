@@ -1,0 +1,67 @@
+{
+  "today": "2026-08-18",
+  "archived_at": "2026-08-18T13:55:46.029060",
+  "channel": "forum-aaiet-tooling-experience",
+  "milestones": [
+    {
+      "name": "3.6 EA1 RHOAI Code Freeze",
+      "date": "2026-08-21",
+      "milestone_type": "Code Freeze",
+      "fix_version_name": "3.6 EA1 RHOAI RELEASE"
+    },
+    {
+      "name": "3.6 EA1 RHOAI RELEASE",
+      "date": "2026-09-16",
+      "milestone_type": "Release",
+      "fix_version_name": "3.6 EA1 RHOAI RELEASE"
+    },
+    {
+      "name": "3.5 GA RHOAI RELEASE",
+      "date": "2026-08-26",
+      "milestone_type": "Release",
+      "fix_version_name": "3.5 GA RHOAI RELEASE"
+    },
+    {
+      "name": "3.6 EA2 RHOAI Planning Freeze",
+      "date": "2026-08-26",
+      "milestone_type": "Planning Freeze",
+      "fix_version_name": "3.6 EA2 RHOAI RELEASE"
+    },
+    {
+      "name": "3.6 EA2 RHOAI Code Freeze",
+      "date": "2026-09-18",
+      "milestone_type": "Code Freeze",
+      "fix_version_name": "3.6 EA2 RHOAI RELEASE"
+    },
+    {
+      "name": "3.6 EA2 RHOAI RELEASE",
+      "date": "2026-10-14",
+      "milestone_type": "Release",
+      "fix_version_name": "3.6 EA2 RHOAI RELEASE"
+    },
+    {
+      "name": "3.6 GA RHOAI Planning Freeze",
+      "date": "2026-09-23",
+      "milestone_type": "Planning Freeze",
+      "fix_version_name": "3.6 GA RHOAI RELEASE"
+    },
+    {
+      "name": "3.6 GA RHOAI Feature Freeze",
+      "date": "2026-10-16",
+      "milestone_type": "Feature Freeze",
+      "fix_version_name": "3.6 GA RHOAI RELEASE"
+    },
+    {
+      "name": "3.6 GA  RHOAI Code Freeze",
+      "date": "2026-10-23",
+      "milestone_type": "Code Freeze",
+      "fix_version_name": "3.6 GA RHOAI RELEASE"
+    },
+    {
+      "name": "3.6 GA RHOAI RELEASE",
+      "date": "2026-11-18",
+      "milestone_type": "Release",
+      "fix_version_name": "3.6 GA RHOAI RELEASE"
+    }
+  ]
+}

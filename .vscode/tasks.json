@@ -1,0 +1,25 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Install dependencies",
+      "type": "shell",
+      "command": "source .venv/bin/activate && make install",
+      "options": { "cwd": "${workspaceFolder}" },
+      "group": "build"
+    },
+    {
+      "label": "Dry run (example milestones)",
+      "type": "shell",
+      "command": "source .venv/bin/activate && cp milestones.json.example milestones.json && python -m src.main --dry-run --milestones-file milestones.json",
+      "options": { "cwd": "${workspaceFolder}" },
+      "group": { "kind": "test", "isDefault": true }
+    },
+    {
+      "label": "Open presentation",
+      "type": "shell",
+      "command": "open PRESENTATION.html",
+      "options": { "cwd": "${workspaceFolder}" }
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TE Release Radar</title>
+  <script type="module">
+    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+    mermaid.initialize({ startOnLoad: true, theme: 'default' });
+  </script>
+  <style>
+    body {
+      font-family: system-ui, sans-serif;
+      max-width: 720px;
+      margin: 2rem auto;
+      padding: 0 1.5rem;
+      line-height: 1.6;
+      color: #1a1a1a;
+    }
+    h1 { margin-bottom: 0.25rem; }
+    h2 { margin-top: 2rem; }
+    ul { padding-left: 1.25rem; }
+    .mermaid { margin: 2rem 0; }
+  </style>
+</head>
+<body>
+  <h1>TE Release Radar</h1>
+  <p>A weekly Slack bot that posts a consolidated release status update for the RHAI Tooling Experience team.</p>
+  <p>It pulls release milestones from Product Pages, feature status from Jira, and posts a single timeline + status summary to Slack every Wednesday.</p>
+
+  <h2>Why?</h2>
+  <p>Release planning data lives in different places:</p>
+  <ul>
+    <li><strong>Dates and milestones</strong> → Product Pages</li>
+    <li><strong>Features and status</strong> → Jira</li>
+    <li><strong>Team coordination</strong> → Slack</li>
+  </ul>
+  <p>We built this to bring everything into Slack in one consolidated view — so the team doesn't have to check three tools to know where things stand.</p>
+
+  <h2>How it works</h2>
+  <pre class="mermaid">
+flowchart LR
+    PP["Product Pages<br/>(milestones)"] --> App["TE Release Radar"]
+    Jira["Jira<br/>(features)"] --> App
+    App --> Slack["Slack"]
+  </pre>
+
+  <h2>Questions</h2>
+  <ol>
+    <li>What is the goal of release radar?</li>
+    <li>Are you already using service accounts? If so, can we share it?</li>
+    <li>Opportunities to collaborate?</li>
+  </ol>
+</body>
+</html>

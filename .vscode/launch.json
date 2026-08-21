@@ -1,0 +1,25 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Dry run",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "src.main",
+      "args": ["--dry-run", "--milestones-file", "milestones.json.example"],
+      "cwd": "${workspaceFolder}",
+      "envFile": "${workspaceFolder}/.env",
+      "justMyCode": true
+    },
+    {
+      "name": "Post to Slack",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "src.main",
+      "args": ["--milestones-file", "milestones.json.example"],
+      "cwd": "${workspaceFolder}",
+      "envFile": "${workspaceFolder}/.env",
+      "justMyCode": true
+    }
+  ]
+}

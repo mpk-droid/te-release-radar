@@ -1,0 +1,32 @@
+---
+description: TE Release Radar — weekly Slack bot for RHAI Tooling Experience release status
+alwaysApply: true
+---
+
+# te-release-radar
+
+See `AGENTS.md` for the full runbook.
+
+## Critical — never improvise on weekly runs
+
+- **Always** pull milestones from `productpages` MCP — never Jira dates, example files, or reconstructed data
+- MCP unavailable → run `abort.py` (exit 2), stop
+- Validate with `validate_output.py` against previous `archive/` entry; hooks enforce `.run/validation.passed`
+- **Always** run `archive_post.py` after posting → saves to `archive/YYYY-MM-DD/` for next week
+
+## Slack DMs (user)
+
+- **Only** send DMs via **Slack MCP** (`send_dm`) on **Red Hat Slack** → user `U09RJFWDHT9`
+- Never webhook, bot token, or `src.main --channel` for DMs
+- Slack MCP is **not configured yet** → if user asks for a DM, stop and tell them to enable Slack MCP in **Settings → Tools & MCP**
+- **Never use the singlarity workspace** — local `.env` tokens may point there; do not post to it
+
+## Slack channel
+
+- Production: `#forum-aaiet-tooling-experience` on **Red Hat Slack** (via `src.main` when credentials target Red Hat)
+
+## Key points
+
+- Weekly Slack bot: Product Pages milestones + Jira features → consolidated Slack post
+- JQL `team = "RHAI Tooling Experience"` does NOT work via REST — filter `customfield_10001` in Python
+- Fix versions must match exactly: `"3.5 GA RHOAI RELEASE"`, `"3.6 EA1 RHOAI RELEASE"`, etc.

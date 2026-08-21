@@ -1,0 +1,32 @@
+{
+  "today": "2026-08-12",
+  "archived_at": "2026-08-12T09:00:00",
+  "channel": "forum-aaiet-tooling-experience",
+  "source": "slack-post-import",
+  "milestones": [
+    {
+      "name": "3.6 EA1 RHOAI CODE FREEZE",
+      "date": "2026-08-21",
+      "milestone_type": "Code Freeze",
+      "fix_version_name": "3.6 EA1 RHOAI RELEASE"
+    },
+    {
+      "name": "3.5 GA RHOAI RELEASE",
+      "date": "2026-08-26",
+      "milestone_type": "Release",
+      "fix_version_name": "3.5 GA RHOAI RELEASE"
+    },
+    {
+      "name": "3.6 EA2 RHOAI PLANNING FREEZE",
+      "date": "2026-08-26",
+      "milestone_type": "Planning Freeze",
+      "fix_version_name": "3.6 EA2 RHOAI RELEASE"
+    },
+    {
+      "name": "3.6 EA1 RHOAI RELEASE",
+      "date": "2026-09-17",
+      "milestone_type": "Release",
+      "fix_version_name": "3.6 EA1 RHOAI RELEASE"
+    }
+  ]
+}

@@ -20,6 +20,10 @@ class Milestone:
     milestone_type: str
 
 
+# Milestone types that show Jira tickets on the timeline and in the list below.
+TICKET_MILESTONE_TYPES = frozenset({"Code Freeze", "Feature Freeze", "Release"})
+
+
 @dataclass
 class Feature:
     key: str
